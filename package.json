@@ -1,0 +1,10 @@
+{
+  "name": "recovery-gate",
+  "version": "0.1.0",
+  "description": "Decides whether an incident is really resolved: RESOLVED, NOT_RESOLVED or UNVERIFIED",
+  "type": "module",
+  "license": "MIT",
+  "bin": { "recovery-gate": "cli.js" },
+  "scripts": { "test": "node --test", "demo": "node cli.js" },
+  "engines": { "node": ">=20" }
+}

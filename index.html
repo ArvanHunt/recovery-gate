@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Recovery Gate</title>
+<style>
+body{font:16px/1.5 system-ui,sans-serif;max-width:760px;margin:32px auto;padding:0 16px;color:#14202b}
+button{padding:8px 12px;margin:0 6px 8px 0;border:1px solid #9ab;border-radius:6px;background:#fff;cursor:pointer}
+button[aria-pressed=true]{background:#12355b;color:#fff}
+#out{padding:16px;border-radius:8px;margin:12px 0}
+.RESOLVED{background:#dcf5e3}.NOT_RESOLVED{background:#fde0df}.UNVERIFIED{background:#fff1c2}
+textarea{width:100%;height:340px;font:13px monospace;box-sizing:border-box}
+</style></head><body>
+<h1>Recovery Gate</h1>
+<p>A fix ran. Is the incident really over? Pick a case, or edit the evidence and watch the verdict change.
+All data here is simulated.</p>
+<div id="cases"></div>
+<div id="out" role="status"></div>
+<textarea id="ev" spellcheck="false" aria-label="Evidence as JSON"></textarea>
+<script type="module">
+import { evaluate, canExecute } from './src/gate.js';
+import { scenarios } from './src/scenarios.js';
+const $ = (id) => document.getElementById(id);
+function judge() {
+  try {
+    const e = JSON.parse($('ev').value);
+    const r = evaluate(e);
+    const run = e.currentRevision ? `Run again? ${canExecute(e).reason}` : '';
+    $('out').className = r.verdict;
+    const b = document.createElement('strong'); b.textContent = r.verdict.replace('_', ' ');
+    $('out').replaceChildren(b, document.createElement('br'), r.reason, document.createElement('br'), run);
+  } catch (err) {
+    $('out').className = 'UNVERIFIED';
+    $('out').textContent = 'Invalid JSON: ' + err.message;
+  }
+}
+for (const s of scenarios) {
+  const btn = document.createElement('button');
+  btn.textContent = s.name;
+  btn.onclick = () => {
+    document.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === btn));
+    $('ev').value = JSON.stringify(s.evidence, null, 1).replace(/\{\n\s+"at"[^}]+\}/g, (m) => m.replace(/\n\s*/g, ' '));
+    judge();
+  };
+  $('cases').append(btn);
+}
+$('ev').oninput = judge;
+document.querySelector('button').click();
+</script></body></html>
